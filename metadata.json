@@ -1,0 +1,6 @@
+{
+  "name": "Code Hunter",
+  "description": "Blogger hidden-code hunt challenges, verified Wait & Win sponsor sessions, referrals, rewards wallet, UPI withdrawals, and admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

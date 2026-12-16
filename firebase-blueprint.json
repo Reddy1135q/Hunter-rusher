@@ -1,0 +1,298 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered user account and server-controlled wallet balances.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "fullName": { "type": "string", "description": "User full name" },
+        "email": { "type": "string", "description": "User email address" },
+        "phone": { "type": "string", "description": "User mobile number" },
+        "referralCode": { "type": "string", "description": "Unique user referral code" },
+        "referredBy": { "type": "string", "description": "Referrer UID if referred" },
+        "walletBalance": { "type": "number", "description": "Available INR wallet balance" },
+        "pendingBalance": { "type": "number", "description": "Pending/reserved INR balance" },
+        "totalEarned": { "type": "number", "description": "Total lifetime INR earned" },
+        "totalWithdrawn": { "type": "number", "description": "Total INR withdrawn" },
+        "completedChallenges": { "type": "integer", "description": "Total completed challenges" },
+        "referralCount": { "type": "integer", "description": "Total successful referrals" },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "fcmToken": { "type": "string", "description": "Firebase Cloud Messaging token" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["uid", "fullName", "email", "phone", "referralCode", "walletBalance", "pendingBalance", "totalEarned", "totalWithdrawn", "completedChallenges", "referralCount", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "ChallengeDraft": {
+      "title": "ChallengeDraft",
+      "description": "User's locally saved 12-fragment collection progress for a challenge.",
+      "type": "object",
+      "properties": {
+        "challengeId": { "type": "string" },
+        "fragments": { "type": "array" },
+        "openedPost1": { "type": "boolean" },
+        "openedPost2": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["challengeId", "fragments", "openedPost1", "openedPost2", "updatedAt"]
+    },
+    "Challenge": {
+      "title": "Challenge",
+      "description": "Public hidden-code hunt challenge metadata without secret answers.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "post1Url": { "type": "string" },
+        "post1Title": { "type": "string" },
+        "post1Description": { "type": "string" },
+        "post2Url": { "type": "string" },
+        "post2Title": { "type": "string" },
+        "post2Description": { "type": "string" },
+        "fragmentsCount": { "type": "integer" },
+        "rewardAmount": { "type": "number" },
+        "maxAttempts": { "type": "integer" },
+        "hints": { "type": "array" },
+        "status": { "type": "string", "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"] },
+        "startDate": { "type": "string", "format": "date-time" },
+        "endDate": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "post1Url", "post1Title", "post1Description", "post2Url", "post2Title", "post2Description", "fragmentsCount", "rewardAmount", "maxAttempts", "hints", "status", "startDate", "endDate", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ChallengeSecret": {
+      "title": "ChallengeSecret",
+      "description": "Admin-only secret 12-fragment answer key and SHA-256 hash.",
+      "type": "object",
+      "properties": {
+        "orderedFragments": { "type": "array" },
+        "expectedHash": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderedFragments", "expectedHash", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ChallengeSubmission": {
+      "title": "ChallengeSubmission",
+      "description": "User submission of 12 collected fragments awaiting or holding server verification.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "challengeId": { "type": "string" },
+        "submittedFragments": { "type": "array" },
+        "submittedHash": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "VERIFIED", "REJECTED"] },
+        "attemptNumber": { "type": "integer" },
+        "rewardCredited": { "type": "boolean" },
+        "reviewNote": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "verifiedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "challengeId", "submittedFragments", "submittedHash", "status", "attemptNumber", "rewardCredited", "submittedAt"]
+    },
+    "ChallengeCompletion": {
+      "title": "ChallengeCompletion",
+      "description": "Server-verified record preventing duplicate reward claims for a challenge.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "challengeId": { "type": "string" },
+        "rewardAmount": { "type": "number" },
+        "transactionId": { "type": "string" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "challengeId", "rewardAmount", "transactionId", "completedAt"]
+    },
+    "SponsorWebsite": {
+      "title": "SponsorWebsite",
+      "description": "Admin-approved website for Wait & Win 30-second sessions.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "websiteUrl": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "rewardAmount": { "type": "number" },
+        "dailyLimit": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "websiteUrl", "durationSeconds", "rewardAmount", "dailyLimit", "status", "createdAt", "updatedAt"]
+    },
+    "WebsiteSession": {
+      "title": "WebsiteSession",
+      "description": "Tracked Wait & Win session verified against server timestamps.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "websiteId": { "type": "string" },
+        "websiteTitle": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "rewardAmount": { "type": "number" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["STARTED", "PENDING_VERIFICATION", "VERIFIED", "REJECTED"] },
+        "transactionId": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "websiteId", "websiteTitle", "durationSeconds", "rewardAmount", "startedAt", "status", "updatedAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable ledger entry for rewards, withdrawals, and adjustments.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "transactionType": { "type": "string", "enum": ["HIDDEN_CODE_REWARD", "WAIT_WIN_REWARD", "REFERRAL_REWARD", "WITHDRAWAL", "ADMIN_ADJUSTMENT", "REVERSAL"] },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["COMPLETED", "PENDING", "REVERSED"] },
+        "referenceId": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "transactionType", "amount", "status", "referenceId", "idempotencyKey", "description", "createdAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "User UPI or bank payout request reviewed and settled by admin/payout provider.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "accountHolderName": { "type": "string" },
+        "upiId": { "type": "string" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["UPI", "BANK"] },
+        "status": { "type": "string", "enum": ["PENDING", "UNDER_REVIEW", "APPROVED", "PROCESSING", "PAID", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "paymentReference": { "type": "string" },
+        "requestedAt": { "type": "string", "format": "date-time" },
+        "processedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "accountHolderName", "upiId", "amount", "method", "status", "requestedAt", "updatedAt"]
+    },
+    "Referral": {
+      "title": "Referral",
+      "description": "Referral attribution record between referrer and referred user.",
+      "type": "object",
+      "properties": {
+        "referrerUid": { "type": "string" },
+        "referrerCode": { "type": "string" },
+        "referredUid": { "type": "string" },
+        "referredName": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "VERIFIED", "REJECTED"] },
+        "rewardAmount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referrerUid", "referrerCode", "referredUid", "referredName", "status", "rewardAmount", "createdAt", "updatedAt"]
+    },
+    "ReferralCodeLookup": {
+      "title": "ReferralCodeLookup",
+      "description": "Zero-PII lookup mapping referral code to owner UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "code": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "code", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII leaderboard rankings and achievement badges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "completedChallenges": { "type": "integer" },
+        "totalPoints": { "type": "integer" },
+        "achievements": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "completedChallenges", "totalPoints", "achievements", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "In-app notification feed item.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string", "enum": ["CHALLENGE", "REWARD", "WITHDRAWAL", "REFERRAL", "EVENT"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "message", "category", "read", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator role record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "permissions": { "type": "array" },
+        "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "permissions", "status", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin audit log entry.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string" },
+        "action": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "action", "targetId", "details", "timestamp"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global platform, Blogger, and reward settings.",
+      "type": "object",
+      "properties": {
+        "blogUrl": { "type": "string" },
+        "blogId": { "type": "string" },
+        "challengeReward": { "type": "number" },
+        "waitWinReward": { "type": "number" },
+        "waitWinDurationSeconds": { "type": "integer" },
+        "referralReward": { "type": "number" },
+        "minWithdrawal": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User profiles and server-controlled balances" },
+    "/users/{uid}/challengeDrafts/{challengeId}": { "schema": { "$ref": "#/entities/ChallengeDraft" }, "description": "Saved 12-fragment draft progress" },
+    "/challenges/{challengeId}": { "schema": { "$ref": "#/entities/Challenge" }, "description": "Public challenge metadata and hints" },
+    "/challengeSecrets/{challengeId}": { "schema": { "$ref": "#/entities/ChallengeSecret" }, "description": "Admin-only answer keys" },
+    "/challengeSubmissions/{submissionId}": { "schema": { "$ref": "#/entities/ChallengeSubmission" }, "description": "User code submissions" },
+    "/challengeCompletions/{completionId}": { "schema": { "$ref": "#/entities/ChallengeCompletion" }, "description": "Verified challenge completions" },
+    "/sponsorWebsites/{websiteId}": { "schema": { "$ref": "#/entities/SponsorWebsite" }, "description": "Wait & Win sponsor websites" },
+    "/websiteSessions/{sessionId}": { "schema": { "$ref": "#/entities/WebsiteSession" }, "description": "Wait & Win tracked sessions" },
+    "/walletTransactions/{transactionId}": { "schema": { "$ref": "#/entities/WalletTransaction" }, "description": "Reward and withdrawal ledger" },
+    "/withdrawals/{withdrawalId}": { "schema": { "$ref": "#/entities/WithdrawalRequest" }, "description": "UPI payout requests" },
+    "/referrals/{referralId}": { "schema": { "$ref": "#/entities/Referral" }, "description": "Referral attribution tracking" },
+    "/referralCodes/{code}": { "schema": { "$ref": "#/entities/ReferralCodeLookup" }, "description": "Zero-PII referral code lookup" },
+    "/leaderboard/{uid}": { "schema": { "$ref": "#/entities/LeaderboardEntry" }, "description": "Public leaderboard rankings" },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/AppNotification" }, "description": "Per-user notifications" },
+    "/adminUsers/{uid}": { "schema": { "$ref": "#/entities/AdminUser" }, "description": "Authorized admin accounts" },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Admin action audit trail" },
+    "/appConfig/{configId}": { "schema": { "$ref": "#/entities/AppConfig" }, "description": "Blogger and reward configuration" }
+  }
+}
